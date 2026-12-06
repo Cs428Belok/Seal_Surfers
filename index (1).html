@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Seal Surfers 3D</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="game-container">
+  <canvas id="game"></canvas>
+
+  <div id="hud">
+    <div class="hud-score">Забег: <span id="score-val">0</span></div>
+    <div class="hud-bank">Банк: <span id="bank-val">0</span> 🐟 | <span id="keys-val">0</span> 🔑</div>
+    <div class="hud-record">Рекорд: <span id="record-val">0</span></div>
+  </div>
+
+  <button id="shop-btn">🛍 Магазин</button>
+
+  <div id="gameover-screen">
+    <h2>Тюлень врезался!</h2>
+    <p>Заработано: +<span id="end-score">0</span> 🐟</p>
+    <div class="tap-hint">Нажми на экран, чтобы бежать снова</div>
+  </div>
+
+  <div id="shop-modal">
+    <div class="shop-header">
+      <h2>Магазин 3D</h2>
+      <button id="close-shop">✕</button>
+    </div>
+    <div class="balance-bar">Баланс: <span id="shop-balance">0</span> 🐟 | <span id="shop-keys">0</span> 🔑</div>
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-skins" onclick="switchTab('skins')">🦭 Тюлени</button>
+      <button class="tab-btn" id="tab-roads" onclick="switchTab('roads')">🛣 Трассы</button>
+      <button class="tab-btn" id="tab-chest" onclick="switchTab('chest')">🎁 Сундук</button>
+    </div>
+    <div id="shop-list"></div>
+  </div>
+</div>
+
+<script src="shop.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
