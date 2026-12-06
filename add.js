@@ -28,41 +28,45 @@
       osc.type = 'sine';
       osc.frequency.setValueAtTime(freq, now);
       osc.frequency.exponentialRampToValueAtTime(freq * 1.5, now + 0.12);
-      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.setValueAtTime(0.15, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
       osc.start(now); osc.stop(now + 0.14);
     } else if (type === 'jump') {
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(220, now);
       osc.frequency.exponentialRampToValueAtTime(520, now + 0.18);
-      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.setValueAtTime(0.13, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
       osc.start(now); osc.stop(now + 0.19);
     } else if (type === 'slide') {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(340, now);
       osc.frequency.exponentialRampToValueAtTime(140, now + 0.15);
-      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.setValueAtTime(0.1, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
       osc.start(now); osc.stop(now + 0.16);
     } else if (type === 'key') {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(880, now);
       osc.frequency.setValueAtTime(1320, now + 0.08);
-      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.setValueAtTime(0.18, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
       osc.start(now); osc.stop(now + 0.25);
     } else if (type === 'crash') {
       osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(140, now);
       osc.frequency.exponentialRampToValueAtTime(42, now + 0.35);
-      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.setValueAtTime(0.22, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
       osc.start(now); osc.stop(now + 0.36);
     }
   };
 
   window.addEventListener('keydown', (e) => {
+    if (e.code === 'Escape') {
+      toggleSealMenu();
+      return;
+    }
     if (typeof isPaused !== 'undefined' && isPaused) return;
     if (typeof gameOver !== 'undefined' && gameOver) {
       if ((e.code === 'Space' || e.code === 'Enter') && typeof resetGame === 'function') resetGame();
@@ -83,30 +87,17 @@
     }
   });
 
-  const particles = [];
-  window.spawnParticles = function(x, y, color, count = 8) {
-    for (let i = 0; i < count; i++) {
-      particles.push({
-        x, y,
-        vx: (Math.random() - 0.5) * 7,
-        vy: (Math.random() - 0.8) * 6,
-        size: Math.random() * 4 + 2,
-        color, life: 1.0
-      });
-    }
-  };
-
   let shakeAmount = 0;
-  window.shakeScreen = function() { shakeAmount = 14; };
+  window.shakeScreen = function() { shakeAmount = 12; };
 
   const sideProps = [];
-  for (let i = 0; i < 18; i++) {
+  for (let i = 0; i < 16; i++) {
     sideProps.push({
       side: i % 2 === 0 ? -1 : 1,
-      z: (i / 18) * 80,
-      h: 2.2 + (i * 1.7) % 3.5,
-      w: 1.4 + (i * 0.9) % 1.8,
-      offset: 5.8 + (i * 1.3) % 3.5
+      z: (i / 16) * 80,
+      h: 2.0 + (i * 1.7) % 3.2,
+      w: 1.3 + (i * 0.9) % 1.6,
+      offset: 6.2 + (i * 1.3) % 3.2
     });
   }
 
@@ -116,9 +107,8 @@
     if (typeof project !== 'function' || typeof LANES === 'undefined' || typeof player === 'undefined') return;
 
     const theme = (typeof currentRoad !== 'undefined') ? currentRoad : 'ice';
-    const roadColors = (typeof getRoadColors === 'function') ? getRoadColors() : { sky2: '#dff9fb', wall: '#82ccdd', line: '#74b9ff' };
-
-    const moveStep = (typeof gameOver !== 'undefined' && !gameOver && typeof speed !== 'undefined') ? speed : 0;
+    const paused = (typeof isPaused !== 'undefined' && isPaused);
+    const moveStep = (typeof gameOver !== 'undefined' && !gameOver && !paused && typeof speed !== 'undefined') ? speed : 0;
     sideProps.sort((a, b) => b.z - a.z);
 
     sideProps.forEach(prop => {
@@ -132,7 +122,7 @@
       const right = project(x + prop.w, 0, prop.z);
       if (!base || !top || !left || !right) return;
 
-      const alpha = Math.max(0, Math.min(1, (80 - prop.z) / 25));
+      const alpha = Math.max(0, Math.min(1, (75 - prop.z) / 25));
       ctx.save();
       ctx.globalAlpha = alpha * 0.85;
 
@@ -159,30 +149,8 @@
       }
       ctx.restore();
     });
-            const hy = (project(0, 0, 80) || { y: c.height * 0.42 }).y;
-    const fog = ctx.createLinearGradient(0, hy - 18, 0, hy + 45);
-    fog.addColorStop(0, 'rgba(255,255,255,0)');
-    fog.addColorStop(0.45, roadColors.sky2 || 'rgba(223,249,251,0.85)');
-    fog.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = fog;
-    ctx.fillRect(0, hy - 18, c.width, 65);
 
-    if (typeof speed !== 'undefined' && speed > 0.65 && typeof gameOver !== 'undefined' && !gameOver) {
-      ctx.save();
-      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-      ctx.lineWidth = 2;
-      for (let i = 0; i < 6; i++) {
-        const sideX = (i % 2 === 0) ? 12 + i * 5 : c.width - 12 - i * 5;
-        const y1 = ((Date.now() * 0.8 + i * 130) % c.height);
-        ctx.beginPath();
-        ctx.moveTo(sideX, y1);
-        ctx.lineTo(sideX, y1 + 45);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-
-    const targetTilt = (LANES[player.lane] - player.x) * -0.035;
+    const targetTilt = (LANES[player.lane] - player.x) * -0.03;
     camTilt += (targetTilt - camTilt) * 0.15;
     let sx = 0, sy = 0;
     if (shakeAmount > 0.2) {
@@ -190,19 +158,21 @@
       sy = (Math.random() - 0.5) * shakeAmount;
       shakeAmount *= 0.82;
     }
-    c.style.transform = `scale(1.04) rotate(${camTilt}rad) translate(${sx}px, ${sy}px)`;
-  }
-
-  let prevScore = 0, prevKeys = 0, prevGameOver = false, prevJumping = false, prevSliding = false;
+    c.style.transform = `scale(1.03) rotate(${camTilt}rad) translate(${sx}px, ${sy}px)`;
+                      }
+          let prevScore = 0, prevKeys = 0, prevGameOver = false, prevJumping = false, prevSliding = false;
   let invincibleTimer = 0;
 
   setInterval(() => {
+    const menuBtn = document.getElementById('seal-menu-btn');
+    const shopModal = document.getElementById('shop-modal');
+    if (menuBtn && shopModal) {
+      const shopOpen = getComputedStyle(shopModal).display !== 'none';
+      menuBtn.style.display = shopOpen ? 'none' : 'flex';
+    }
+
     if (typeof score !== 'undefined') {
-      if (score > prevScore && !gameOver) {
-        playSealSound('fish');
-        const c = document.getElementById('game');
-        if (c) spawnParticles(c.width / 2, c.height * 0.65, '#f1c40f', 10);
-      }
+      if (score > prevScore && !gameOver) playSealSound('fish');
       prevScore = score;
     }
     if (typeof totalKeys !== 'undefined') {
@@ -214,11 +184,6 @@
       if (player.isSliding && !prevSliding) playSealSound('slide');
       prevJumping = player.isJumping;
       prevSliding = player.isSliding;
-
-      if (player.isSliding && !gameOver) {
-        const c = document.getElementById('game');
-        if (c) spawnParticles(c.width / 2, c.height * 0.72, '#ffffff', 2);
-      }
     }
     if (typeof gameOver !== 'undefined') {
       if (gameOver && !prevGameOver) {
@@ -242,61 +207,94 @@
 
   function renderLoop() {
     const c = document.getElementById('game');
-    if (c) {
-      const ctx = c.getContext('2d');
-      drawEnhanced3D(ctx, c);
-
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx; p.y += p.vy; p.vy += 0.25; p.life -= 0.04;
-        if (p.life <= 0) { particles.splice(i, 1); continue; }
-        ctx.save();
-        ctx.globalAlpha = p.life;
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-    }
+    if (c) drawEnhanced3D(c.getContext('2d'), c);
     requestAnimationFrame(renderLoop);
   }
   requestAnimationFrame(renderLoop);
+
+  let menuOpen = false;
+  window.toggleSealMenu = function(forceState) {
+    const overlay = document.getElementById('seal-menu-overlay');
+    if (!overlay) return;
+    menuOpen = (typeof forceState === 'boolean') ? forceState : !menuOpen;
+    overlay.style.display = menuOpen ? 'flex' : 'none';
+    if (typeof isPaused !== 'undefined') isPaused = menuOpen;
+
+    if (menuOpen) {
+      const statsEl = document.getElementById('seal-menu-stats');
+      if (statsEl) {
+        const rec = typeof highScore !== 'undefined' ? highScore : 0;
+        const pts = typeof totalPoints !== 'undefined' ? totalPoints : 0;
+        const k = typeof totalKeys !== 'undefined' ? totalKeys : 0;
+        statsEl.innerHTML = `🏆 Рекорд: <b>${rec}</b> &nbsp;|&nbsp; 🐟 <b>${pts}</b> &nbsp;|&nbsp; 🔑 <b>${k}</b>`;
+      }
+    }
+  };
 
   function injectUI() {
     const container = document.getElementById('game-container') || document.body;
     container.style.overflow = 'hidden';
     if (getComputedStyle(container).position === 'static') container.style.position = 'relative';
 
-    const bar = document.createElement('div');
-    bar.style.cssText = 'position:absolute;top:12px;right:12px;z-index:50;display:flex;gap:8px;';
+    // Единственная кнопка меню на игровом экране
+    const menuBtn = document.createElement('button');
+    menuBtn.id = 'seal-menu-btn';
+    menuBtn.textContent = '☰';
+    menuBtn.style.cssText = 'position:absolute;top:14px;right:14px;z-index:25;width:40px;height:40px;border-radius:12px;border:none;background:rgba(0,0,0,0.45);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(4px);';
+    menuBtn.onclick = (e) => {
+      e.stopPropagation();
+      toggleSealMenu(true);
+    };
+    container.appendChild(menuBtn);
+
+    // Окно меню
+    const overlay = document.createElement('div');
+    overlay.id = 'seal-menu-overlay';
+    overlay.style.cssText = 'position:absolute;inset:0;z-index:100;background:rgba(10,18,32,0.82);backdrop-filter:blur(6px);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;color:#fff;font-family:sans-serif;';
+    overlay.onclick = (e) => { if (e.target === overlay) toggleSealMenu(false); };
+
+    const card = document.createElement('div');
+    card.style.cssText = 'width:100%;max-width:310px;background:linear-gradient(180deg,#1e2a44,#141c2e);border:1px solid rgba(255,255,255,0.12);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:11px;box-shadow:0 15px 35px rgba(0,0,0,0.5);text-align:center;';
+
+    const title = document.createElement('h3');
+    title.textContent = '🦭 Меню игры';
+    title.style.cssText = 'margin:0 0 4px 0;font-size:20px;letter-spacing:0.5px;';
+
+    const stats = document.createElement('div');
+    stats.id = 'seal-menu-stats';
+    stats.style.cssText = 'font-size:13px;background:rgba(255,255,255,0.08);padding:8px 10px;border-radius:12px;margin-bottom:4px;';
+
+    const btnStyle = 'width:100%;padding:12px;border-radius:14px;border:none;color:#fff;font-weight:bold;font-size:15px;cursor:pointer;transition:transform 0.1s;';
+
+    const resumeBtn = document.createElement('button');
+    resumeBtn.textContent = '▶️ Продолжить игру';
+    resumeBtn.style.cssText = btnStyle + 'background:linear-gradient(135deg,#00b894,#00cec9);';
+    resumeBtn.onclick = (e) => { e.stopPropagation(); toggleSealMenu(false); };
 
     const soundBtn = document.createElement('button');
-    soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
-    soundBtn.style.cssText = 'width:38px;height:38px;border-radius:50%;border:none;background:rgba(0,0,0,0.45);color:#fff;font-size:18px;cursor:pointer;backdrop-filter:blur(4px);';
+    soundBtn.textContent = soundEnabled ? '🔊 Звук: ВКЛ' : '🔇 Звук: ВЫКЛ';
+    soundBtn.style.cssText = btnStyle + 'background:rgba(255,255,255,0.14);';
     soundBtn.onclick = (e) => {
       e.stopPropagation();
       soundEnabled = !soundEnabled;
       localStorage.setItem('seal_sound', soundEnabled ? 'on' : 'off');
-      soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+      soundBtn.textContent = soundEnabled ? '🔊 Звук: ВКЛ' : '🔇 Звук: ВЫКЛ';
       if (soundEnabled) playSealSound('fish');
     };
 
     const dailyBtn = document.createElement('button');
-    dailyBtn.style.cssText = 'height:38px;padding:0 12px;border-radius:19px;border:none;background:linear-gradient(135deg,#f39c12,#e67e22);color:#fff;font-weight:bold;font-size:13px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,0.25);';
-
+    dailyBtn.style.cssText = btnStyle + 'background:linear-gradient(135deg,#f39c12,#e67e22);';
     function checkDaily() {
       const last = Number(localStorage.getItem('seal_daily_time') || 0);
       const ready = Date.now() - last > 24 * 60 * 60 * 1000;
       dailyBtn.style.opacity = ready ? '1' : '0.6';
-      dailyBtn.textContent = ready ? '🎁 Бонус!' : '✅ Взято';
+      dailyBtn.textContent = ready ? '🎁 Забрать бонус (+150 🐟)' : '✅ Бонус получен сегодня';
       return ready;
     }
     checkDaily();
-
     dailyBtn.onclick = (e) => {
       e.stopPropagation();
-      if (!checkDaily()) { alert('Ежедневный подарок уже получен! Возвращайся завтра 🦭'); return; }
+      if (!checkDaily()) return;
       localStorage.setItem('seal_daily_time', Date.now());
       if (typeof totalPoints !== 'undefined') totalPoints += 150;
       if (typeof totalKeys !== 'undefined') totalKeys += 1;
@@ -304,13 +302,29 @@
       if (typeof saveProgress === 'function') saveProgress();
       playSealSound('key');
       checkDaily();
-      alert('🎉 Ежедневная награда: +150 🐟 и +1 🔑!');
+      toggleSealMenu(true);
     };
 
-    bar.appendChild(dailyBtn);
-    bar.appendChild(soundBtn);
-    container.appendChild(bar);
+    const shopMenuBtn = document.createElement('button');
+    shopMenuBtn.textContent = '🛍 Открыть Магазин 3D';
+    shopMenuBtn.style.cssText = btnStyle + 'background:linear-gradient(135deg,#6c5ce7,#a29bfe);';
+    shopMenuBtn.onclick = (e) => {
+      e.stopPropagation();
+      toggleSealMenu(false);
+      const origShopBtn = document.getElementById('shop-btn');
+      if (origShopBtn) origShopBtn.click();
+    };
 
+    card.appendChild(title);
+    card.appendChild(stats);
+    card.appendChild(resumeBtn);
+    card.appendChild(dailyBtn);
+    card.appendChild(soundBtn);
+    card.appendChild(shopMenuBtn);
+    overlay.appendChild(card);
+    container.appendChild(overlay);
+
+    // Кнопка возрождения на экране проигрыша
     const goScreen = document.getElementById('gameover-screen');
     if (goScreen) {
       const reviveBtn = document.createElement('button');
@@ -348,4 +362,4 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', injectUI);
   else injectUI();
 })();
-                                             
+      
